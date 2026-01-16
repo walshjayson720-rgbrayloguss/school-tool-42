@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>School Tool 42</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{
+  --bg:#0f1115;
+  --panel:#171a21;
+  --text:#e8e8e8;
+  --accent:#4da3ff;
+}
+.light{
+  --bg:#f4f6fa;
+  --panel:#ffffff;
+  --text:#111;
+  --accent:#2563eb;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  background:var(--panel);
+}
+header button{
+  background:var(--accent);
+  border:none;
+  color:white;
+  padding:6px 10px;
+  cursor:pointer;
+}
+#container{
+  display:flex;
+  height:calc(100vh - 50px);
+}
+#tabs{
+  width:220px;
+  background:var(--panel);
+  overflow-y:auto;
+}
+#tabs button{
+  width:100%;
+  padding:10px;
+  border:none;
+  background:none;
+  color:var(--text);
+  text-align:left;
+  cursor:pointer;
+}
+#tabs button.active{
+  background:var(--accent);
+  color:white;
+}
+#content{
+  flex:1;
+  padding:15px;
+  overflow-y:auto;
+}
+textarea,input{
+  width:100%;
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid #333;
+  padding:8px;
+}
+.calc-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+}
+.calc-grid button{
+  padding:15px;
+  font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button onclick="openBlank()">about:blank</button>
+  <button onclick="toggleTheme()">dark / light</button>
+  <strong>School Tool 42</strong>
+</header>
+
+<div id="container">
+  <div id="tabs"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+/* ---------- CORE ---------- */
+
+const tabs = [
+  "Grammar Tool","Counter","Calculator","Notes","Summarizer",
+  "Flashcards","To-Do","Study Timer","Unit Converter",
+  "Case Changer","Keyword Highlighter","Dictionary","Scratchpad"
+];
+
+const tabsDiv = document.getElementById("tabs");
+const content = document.getElementById("content");
+
+tabs.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.textContent=t;
+  b.onclick=()=>openTab(i);
+  tabsDiv.appendChild(b);
+});
+
+function setActive(i){
+  [...tabsDiv.children].forEach((b,idx)=>b.classList.toggle("active",idx===i));
+}
+
+function openTab(i){
+  setActive(i);
+  content.innerHTML="";
+  if(i===0) grammarTab();
+  if(i===1) counterTab();
+  if(i===2) calculatorTab();
+  if(i===3) notesTab();
+  if(i===4) summarizerTab();
+  if(i===5) flashcardTab();
+  if(i===6) todoTab();
+  if(i===7) timerTab();
+  if(i===8) unitTab();
+  if(i===9) caseTab();
+  if(i===10) keywordTab();
+  if(i===11) dictionaryTab();
+  if(i===12) scratchTab();
+}
+openTab(0);
+
+function openBlank(){
+  const w = window.open("about:blank");
+  w.document.write(document.documentElement.outerHTML);
+  w.document.close();
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
+
+/* ---------- EXPORT ---------- */
+
+function exportText(filename, text){
+  const blob = new Blob([text], { type:"text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- TABS ---------- */
+
+function grammarTab(){
+  content.innerHTML=`
+    <h2>Grammar Corrector</h2>
+    <textarea id="gtext" rows="10"></textarea>
+    <button onclick="fixGrammar()">Fix</button>
+    <button onclick="exportText('school-tool-42-grammar.txt', gtext.value)">Export</button>
+  `;
+}
+function fixGrammar(){
+  let t=gtext.value;
+  t=t.replace(/\s+/g," ");
+  t=t.replace(/ ,/g,",");
+  t=t.replace(/ \./g,".");
+  t=t.replace(/\bi\b/g,"I");
+  gtext.value=t;
+}
+
+function counterTab(){
+  content.innerHTML=`
+    <textarea id="ctext" rows="8"></textarea>
+    <p id="counts"></p>
+  `;
+  ctext.oninput=()=>{
+    const v=ctext.value;
+    counts.textContent=
+      "Words: "+v.trim().split(/\s+/).filter(Boolean).length+
+      " | Letters: "+v.replace(/\s/g,"").length+
+      " | Spaces: "+(v.split(" ").length-1);
+  };
+}
+
+function calculatorTab(){
+  content.innerHTML=`
+    <input id="calcDisplay" readonly>
+    <div class="calc-grid"></div>
+  `;
+  const grid=document.querySelector(".calc-grid");
+  const keys=["7","8","9","/","4","5","6","*","1","2","3","-","0",".","=","+"];
+  keys.forEach(k=>{
+    const b=document.createElement("button");
+    b.textContent=k;
+    b.onclick=()=>{
+      if(k==="="){
+        try{calcDisplay.value=eval(calcDisplay.value)}
+        catch{calcDisplay.value="error"}
+      } else calcDisplay.value+=k;
+    };
+    grid.appendChild(b);
+  });
+}
+
+function notesTab(){
+  content.innerHTML=`
+    <h2>Notes</h2>
+    <textarea id="notes" rows="12"></textarea>
+    <button onclick="saveNotes()">Save</button>
+    <button onclick="exportText('school-tool-42-notes.txt', notes.value)">Export</button>
+  `;
+  notes.value = localStorage.notes || "";
+}
+function saveNotes(){
+  localStorage.notes = notes.value;
+}
+
+function summarizerTab(){
+  content.innerHTML=`
+    <textarea id="stext" rows="10"></textarea>
+    <button onclick="summarize()">Summarize</button>
+    <p id="sout"></p>
+  `;
+}
+function summarize(){
+  sout.textContent = stext.value.split(".").slice(0,2).join(".")+".";
+}
+
+function flashcardTab(){
+  content.innerHTML=`
+    <input id="front" placeholder="Front">
+    <input id="back" placeholder="Back">
+    <button onclick="saveCard()">Save</button>
+    <ul id="cards"></ul>
+  `;
+}
+function saveCard(){
+  const li=document.createElement("li");
+  li.textContent=front.value+" → "+back.value;
+  cards.appendChild(li);
+}
+
+function todoTab(){
+  content.innerHTML=`
+    <input id="task">
+    <button onclick="addTask()">Add</button>
+    <ul id="tasks"></ul>
+  `;
+}
+function addTask(){
+  const li=document.createElement("li");
+  li.textContent=task.value;
+  tasks.appendChild(li);
+  task.value="";
+}
+
+function timerTab(){
+  let time=1500, int;
+  content.innerHTML=`
+    <h2 id="tshow">25:00</h2>
+    <button onclick="startTimer()">Start</button>
+  `;
+  window.startTimer=()=>{
+    clearInterval(int);
+    int=setInterval(()=>{
+      time--;
+      const m=Math.floor(time/60), s=time%60;
+      tshow.textContent=m+":"+(s<10?"0":"")+s;
+    },1000);
+  };
+}
+
+function unitTab(){
+  content.innerHTML=`
+    <input id="meters" placeholder="Meters">
+    <button onclick="convert()">Convert to Feet</button>
+    <p id="feet"></p>
+  `;
+}
+function convert(){
+  feet.textContent=(meters.value*3.28084).toFixed(2);
+}
+
+function caseTab(){
+  content.innerHTML=`
+    <textarea id="caset" rows="8"></textarea>
+    <button onclick="caset.value=caset.value.toUpperCase()">UPPER</button>
+    <button onclick="caset.value=caset.value.toLowerCase()">lower</button>
+  `;
+}
+
+function keywordTab(){
+  content.innerHTML=`
+    <textarea id="ktext" rows="8"></textarea>
+    <input id="kw" placeholder="keyword">
+    <button onclick="highlight()">Highlight</button>
+  `;
+}
+function highlight(){
+  ktext.value = ktext.value.replaceAll(kw.value, "["+kw.value+"]");
+}
+
+function dictionaryTab(){
+  content.innerHTML=`
+    <input placeholder="Dictionary placeholder (offline)">
+    <p>Basic lookup slot</p>
+  `;
+}
+
+function scratchTab(){
+  content.innerHTML=`
+    <h2>Scratchpad</h2>
+    <textarea id="scratch" rows="12"></textarea>
+    <button onclick="exportText('school-tool-42-scratchpad.txt', scratch.value)">Export</button>
+  `;
+}
+</script>
+</body>
+</html>
